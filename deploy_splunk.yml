@@ -1,0 +1,115 @@
+---
+#################################################################
+# 1) Install or upgrade Splunk Enterprise on all full nodes
+#################################################################
+# - name: Install or Upgrade Splunk Enterprise (Full Install Hosts)
+#   hosts: full
+#   become: true
+#   vars:
+#     deployment_task: check_splunk.yml    # built-in splunk install/upgrade task
+#   roles:  
+#     - splunk
+
+# #################################################################
+# # 2) Install or upgrade Universal Forwarders
+# #################################################################
+# - name: Install or Upgrade Universal Forwarders
+#   hosts: hf1
+#   become: true
+#   vars:
+#     deployment_task: configure_apps.yml
+#   roles:
+#     - splunk
+
+# #################################################################
+# # 3) Configure Indexer Cluster Manager (idx1)
+# #################################################################
+# - name: Configure Indexer Cluster Manager
+#   hosts: clustermanager
+#   become: true
+#   vars:
+#     deployment_task: configure_idxc_manager.yml
+#   roles:
+#     - splunk
+
+# #################################################################
+# # 4) Configure Indexer Cluster Members (idx1, idx2, idx3)
+# #################################################################
+# - name: Configure Indexer Cluster Members
+#   hosts: indexer
+#   become: true
+#   vars:
+#     deployment_task: configure_idxc_member.yml
+#   roles:
+#     - splunk
+
+#################################################################
+# 5) Configure Search Heads to use the indexer cluster
+#################################################################
+- name: Configure Search Heads as Indexer-Cluster Search Heads
+  hosts: search
+  become: true
+  vars:
+    deployment_task: configure_idxc_sh.yml
+  roles:
+    - splunk
+
+# #################################################################
+# # 6) Configure SHC Deployer (dep1)
+# #################################################################
+# - name: Configure Search Head Cluster Deployer
+#   hosts: shdeployer
+#   become: true
+#   vars:
+#     deployment_task: configure_shc_deployer.yml
+#   roles:
+#     - splunk
+
+# #################################################################
+# # 7) Initialize SHC Members (sh1, sh2, sh3)
+# #################################################################
+# - name: Initialize Search Head Cluster Members
+#   hosts: search
+#   become: true
+#   vars:
+#     deployment_task: configure_shc_members.yml
+#   roles:
+#     - splunk
+
+
+
+# #################################################################
+# # 8) Initialize license master
+# #################################################################
+# - name: Initialize License Master
+#   hosts: licensemaster
+#   become: true
+#   vars:
+#     deployment_task: configure_license.yml
+#   roles:
+#     - splunk
+
+
+# #################################################################
+# # 9) Initialize deployment server
+# #################################################################
+# - name: Initialize Deployment Server
+#   hosts: deploymentserver
+#   become: true
+#   vars:
+#     deployment_task: configure_serverclass.yml
+#   roles:
+#     - splunk
+
+
+
+# #################################################################
+# # 8) Bootstrap SHC Captain (on sh1)
+# #################################################################
+# - name: Bootstrap Search Head Cluster Captain
+#   hosts: sh1
+#   become: true
+#   vars:
+#     deployment_task: configure_shc_captain.yml
+#   roles:
+#     - splunk

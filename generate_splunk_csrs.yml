@@ -1,0 +1,45 @@
+---
+- name: Generate Splunk CSRs using OpenSSL CLI (No Python dependencies)
+  hosts: full
+  become: yes
+  vars:
+    splunk_cert_dir: "/opt/splunk/etc/auth/my_custom_certs"
+    domain_name: "nfi.minjus.nl"
+    org_name: "NFI"
+    org_unit: "CIO - IT Monitoring & Security"
+
+  tasks:
+    - name: Ensure Splunk certificate directory exists
+      file:
+        path: "{{ splunk_cert_dir }}"
+        state: directory
+        owner: splunk
+        group: splunk
+        mode: '0755'
+
+    - name: Generate Private Key and CSR in one command
+      # We use 'openssl req' with '-nodes' so the key isn't encrypted with a password
+      shell: |
+        openssl req -new -newkey rsa:2048 -nodes \
+        -keyout {{ splunk_cert_dir }}/{{ inventory_hostname }}.key \
+        -out {{ splunk_cert_dir }}/{{ inventory_hostname }}.csr \
+        -subj "/C=NL/ST=State/L=City/O={{ org_name }}/OU={{ org_unit }}/CN={{ inventory_hostname }}.{{ domain_name }}" \
+        -addext "subjectAltName = DNS:{{ inventory_hostname }}.{{ domain_name }}, DNS:{{ inventory_hostname }}, IP:{{ ansible_host }}"
+      args:
+        creates: "{{ splunk_cert_dir }}/{{ inventory_hostname }}.csr"
+
+    - name: Ensure correct ownership on generated files
+      file:
+        path: "{{ item }}"
+        owner: splunk
+        group: splunk
+        mode: '0600'
+      loop:
+        - "{{ splunk_cert_dir }}/{{ inventory_hostname }}.key"
+        - "{{ splunk_cert_dir }}/{{ inventory_hostname }}.csr"
+
+    - name: Fetch CSRs back to Ansible Controller
+      fetch:
+        src: "{{ splunk_cert_dir }}/{{ inventory_hostname }}.csr"
+        dest: "./splunk_csrs_output/"
+        flat: yes
